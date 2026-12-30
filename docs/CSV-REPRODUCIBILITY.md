@@ -1,6 +1,8 @@
 # CSV verification and reproducibility
 
-Use **Export CSV** for the selected distribution or version rows. In History, use **Download full history CSV** for the full selected 7- or 30-day period. A separate **Save JSON manifest** link appears beside the download when hashing completes. Save the manifest before exporting again or changing the export selection or source data. If the manifest is unavailable, the CSV is still downloaded. Repeat the export from an HTTPS or localhost session with Web Crypto available.
+Use **Export CSV** for the selected distribution or version rows. For the full 7- or 30-day period, choose **Download full history CSV** in History. When a chart is available, expand **View latest … observations as a table** to find that button.
+
+After the CSV downloads, choose **Save JSON manifest** next to the export control. Save it before exporting again, changing the selection or refreshing the data. If the manifest is unavailable, you still have the CSV. Repeat the export over HTTPS or on localhost with Web Crypto available.
 
 Keep both original files. The browser may add a suffix to the CSV filename on repeat downloads. The manifest records the proposed filename. Compare the digest and byte count to identify the matching file.
 
@@ -24,7 +26,7 @@ Current and history come from separate aggregates and can differ near the same t
 
 ## Run the upstream attribution cases offline
 
-Use Node.js 24+ and the local ZecBlock source at [`cbb1fb89d0a3469f7713f81f8b499c27f07f8b4d`](https://github.com/Kenbak/zecblock/tree/cbb1fb89d0a3469f7713f81f8b499c27f07f8b4d). From this repository, run:
+Use Node.js 24+ and the local ZecBlock source at [`cbb1fb89d0a3469f7713f81f8b499c27f07f8b4d`](https://github.com/Kenbak/zecblock/tree/cbb1fb89d0a3469f7713f81f8b499c27f07f8b4d). You can download and extract the [source archive](https://github.com/Kenbak/zecblock/archive/cbb1fb89d0a3469f7713f81f8b499c27f07f8b4d.tar.gz) first. From the ZecLens repository, pass the extracted `server` directory to the check.
 
 ```sh
 node scripts/check-zecblock-methodology.cjs "/path/to/pinned/zecblock/server"

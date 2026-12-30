@@ -83,8 +83,7 @@ export function CsvDownload({
       </button>
       <span className="csv-manifest" role="status">
         {manifest?.status === "preparing" && "Preparing manifest…"}
-        {manifest?.status === "failed" &&
-          "Manifest unavailable. Export again to retry."}
+        {manifest?.status === "failed" && "Manifest unavailable. Retry export."}
         {manifest?.status === "ready" && (
           <a
             href={manifest.url}

@@ -44,6 +44,23 @@ test("current shares use all observed IPs including unknowns and seeders", () =>
   assert.equal(result.overlapNodes, 34);
 });
 
+test("current exports preserve exact source windows and leave missing ones blank", () => {
+  const raw = stats();
+  raw.data.stats.peerObservationWindowSeconds = 901;
+  raw.data.stats.observationWindowSeconds = 60;
+  const measured = normalizeStats(raw);
+  assert.equal(measured.peerWindowSeconds, 901);
+  assert.equal(measured.crawlerWindowSeconds, 60);
+  assert.match(csvForCensus(measured).split("\r\n")[1], /,"901","60"$/);
+
+  delete raw.data.stats.peerObservationWindowSeconds;
+  delete raw.data.stats.observationWindowSeconds;
+  const missing = normalizeStats(raw);
+  assert.equal(missing.peerWindowSeconds, null);
+  assert.equal(missing.crawlerWindowSeconds, null);
+  assert.match(csvForCensus(missing).split("\r\n")[1], /,"",""$/);
+});
+
 test("novel client names survive normalization", () => {
   const raw = stats();
   raw.data.clients.distribution[0].count -= 1;

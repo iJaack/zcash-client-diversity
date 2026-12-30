@@ -219,11 +219,30 @@ h1 {
   letter-spacing: -0.02em;
 }
 .page-actions {
+  position: relative;
   display: flex;
   gap: 12px;
   flex-shrink: 0;
   padding-top: 10px;
   flex-wrap: wrap;
+}
+.csv-manifest {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.csv-manifest a {
+  display: inline-block;
+  padding: 5px 0;
+}
+/* Keep the action buttons and the data below them still while hashing. */
+.page-actions .csv-download {
+  display: contents;
+}
+.page-actions .csv-manifest {
+  position: absolute;
+  inset: 100% 0 auto;
+  margin-top: 8px;
 }
 .button {
   border: 1px solid var(--control-rule);
@@ -873,6 +892,16 @@ tbody tr:hover {
 .chart-scroll-hint {
   display: none;
 }
+.history .csv-download {
+  display: flex;
+  align-items: center;
+  gap: 4px 16px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+}
+.history .csv-manifest {
+  flex: 1 1 10em;
+}
 .history-export {
   padding: 0;
   border: 0;
@@ -881,7 +910,6 @@ tbody tr:hover {
   text-underline-offset: 3px;
   font-size: 11px;
   color: var(--muted);
-  margin-top: 9px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1097,8 +1125,15 @@ input:focus-visible {
     padding: 32px 32px 0;
   }
   .page-actions {
-    flex-direction: column;
+    flex-flow: column nowrap;
     gap: 8px;
+  }
+  .page-actions .csv-manifest {
+    order: 1;
+    position: static;
+    contain: inline-size;
+    flex-basis: 3em;
+    margin-top: 0;
   }
   .button {
     padding: 8px 13px;
@@ -1178,8 +1213,12 @@ input:focus-visible {
     margin-top: 10px;
   }
   .page-actions {
-    flex-direction: row;
+    flex-flow: row wrap;
     padding-top: 20px;
+  }
+  .page-actions .csv-manifest {
+    flex-basis: 100%;
+    min-height: 2.5em;
   }
   .button {
     font-size: 12px;
@@ -1435,29 +1474,4 @@ input:focus-visible {
     animation: none !important;
     scroll-behavior: auto !important;
   }
-}
-
-.csv-download {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.page-actions .csv-download > button {
-  width: 100%;
-}
-
-.csv-manifest {
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-.csv-manifest:not(:empty) {
-  margin-top: 4px;
-}
-
-.csv-manifest a {
-  display: inline-block;
-  padding: 5px 0;
 }

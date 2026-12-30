@@ -52,7 +52,7 @@ See the [dated methodology and data audit](docs/METHODOLOGY-AUDIT.md) for indepe
 
 ## Save and verify a CSV
 
-Download the current census with **Export CSV**, or use **Download full history CSV** in History. When **Save JSON manifest** appears, use it to save the companion file and keep it alongside the CSV. Save the manifest before changing the export selection or exporting again. See [CSV verification and synthetic methodology cases](docs/CSV-REPRODUCIBILITY.md).
+Download the current selection with **Export CSV**. For the full 7- or 30-day period, open **View latest … observations as a table** under History and choose **Download full history CSV**. After either download, choose **Save JSON manifest** to keep a SHA-256 digest and source metadata alongside the CSV. Save it before changing the selection or exporting again. See [CSV verification and synthetic methodology cases](docs/CSV-REPRODUCIBILITY.md).
 
 ## Project structure
 

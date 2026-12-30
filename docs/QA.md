@@ -1,6 +1,6 @@
-# Verification — 29 October 2026
+# Verification
 
-Latest verification: **93 tests**, production build and unused-local/parameter checks pass. The entries below retain the verification history; the final release checks are recorded at the end.
+On 30 December 2026 the local CSV export build passed **97 tests**, the production build and unused-local/parameter checks. See [CSV reproducibility](#csv-reproducibility--30-december-2026) for the latest results. The earlier checks below began on 29 October 2026.
 
 ## Result
 
@@ -103,3 +103,13 @@ Independent browser regression reproduced the audit's idle-midnight and stalled-
 The visible timing title and upfront qualification describe observed intervals rather than client performance. Tag details no longer describe a client as above or below the sample average. Methodology links the dated independent data audit and explains the source's sample limits and separate snapshot clocks.
 
 Live-data suites passed at desktop and 390/320px, retaining chart selection, metric values, zoom, pinned comparisons, version drilldown, CSV order, share links, browser navigation, clipboard failure/race handling and native touch scrolling. Keyboard, warning, unavailable and selected states fit the mobile viewport. No page errors, new dependency, polling or backend/API change.
+
+## CSV reproducibility — 30 December 2026
+
+The local production build passed `npm test`, `npm run build` and `tsc --noEmit --noUnusedParameters --noUnusedLocals` under Node.js 26.15.1. The [offline methodology check](CSV-REPRODUCIBILITY.md) passed 20 synthetic cases in four groups against ZecBlock `cbb1fb89`. Changing one input file caused the revision check to reject it before running the cases.
+
+Playwright ran the built app in headless Chrome 159 with synthetic fixtures and captured dashboard responses. Independent checks of 46 CSV and JSON pairs matched the SHA-256 digest and byte count of each file. Another 22 CSV downloads retained their expected contents when hashing failed or a pending result was superseded. Seven earlier exports kept their original fields and ordering, with the two new duration columns appended to current rows.
+
+The 7-day replay contained 2,015 observations and 10,075 data rows. The 30-day replay contained 8,639 observations and 51,834 data rows. Each row matched its source sample. Focus and zoom preserved the full history file. A delayed period change could not export the previous period under the new label. Current exports followed grouping, filter and sort. The methodology text preserved nonstandard durations and reported missing windows explicitly.
+
+Keyboard activation, pending and failed digests, retry, repeated exports, data refresh, absent data and stale results were exercised. The toolbar stayed in place across export states at 12 viewport widths from 320 to 1,440 px. History table positions stayed fixed at 320, 360, 390, 761 and 1,440 px. These checks cover a local build with replayed data. They do not establish which upstream revision is deployed.
