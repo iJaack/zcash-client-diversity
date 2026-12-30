@@ -311,6 +311,8 @@ export function csvForCensus(census: Census): string {
       "version",
       "count",
       "share_percent",
+      "peer_window_seconds",
+      "crawler_window_seconds",
     ],
   ];
   const metadata = [
@@ -322,6 +324,10 @@ export function csvForCensus(census: Census): string {
     census.identified,
     census.coverage,
   ];
+  const windows = [
+    census.peerWindowSeconds ?? "",
+    census.crawlerWindowSeconds ?? "",
+  ];
   for (const client of census.clients)
     rows.push([
       "client",
@@ -330,6 +336,7 @@ export function csvForCensus(census: Census): string {
       "",
       client.count,
       client.share,
+      ...windows,
     ]);
   for (const version of census.versions)
     rows.push([
@@ -339,6 +346,7 @@ export function csvForCensus(census: Census): string {
       version.version,
       version.count,
       census.total === 0 ? 0 : (version.count / census.total) * 100,
+      ...windows,
     ]);
   return `${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}\r\n`;
 }

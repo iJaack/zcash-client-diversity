@@ -50,6 +50,10 @@ History uses the source’s v3 route contract and excludes explicit non-v3 point
 
 See the [dated methodology and data audit](docs/METHODOLOGY-AUDIT.md) for independent recalculation results and trust limits, and [API research and provenance](docs/API-SOURCES.md) for source implementation links and excluded sources.
 
+## Save and verify a CSV
+
+Download the current census with **Export CSV**, or use **Download full history CSV** in History. When **Save JSON manifest** appears, use it to save the companion file and keep it alongside the CSV. Save the manifest before changing the export selection or exporting again. See [CSV verification and synthetic methodology cases](docs/CSV-REPRODUCIBILITY.md).
+
 ## Project structure
 
 - `src/components/`: distribution table, historical chart, methodology

@@ -1,23 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DashboardPayload } from "./census.ts";
-export function useDashboard(period: "7d" | "30d") {
-  const [payload, setPayload] = useState<DashboardPayload | null>(null);
+type Period = "7d" | "30d";
+type LoadedDashboard = DashboardPayload & { historyPeriod: Period | null };
+
+const emptyHistory = { data: null, error: null, cached: false };
+
+export function useDashboard(period: Period) {
+  const [payload, setPayload] = useState<LoadedDashboard | null>(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const controller = useRef<AbortController | null>(null);
-  const loadedPeriod = useRef<string | null>(null);
   const refresh = useCallback(async () => {
     controller.current?.abort();
     const request = new AbortController();
     controller.current = request;
     setBusy(true);
     setError(null);
-    if (loadedPeriod.current !== period)
-      setPayload((previous) =>
-        previous
-          ? { ...previous, history: { data: null, error: null, cached: false } }
-          : null,
-      );
+    setPayload((previous) =>
+      previous && previous.historyPeriod !== period
+        ? { ...previous, history: emptyHistory, historyPeriod: null }
+        : previous,
+    );
     try {
       const response = await fetch(`/api/dashboard?period=${period}`, {
         signal: request.signal,
@@ -25,6 +28,7 @@ export function useDashboard(period: "7d" | "30d") {
       if (!response.ok)
         throw new Error(`Dashboard request failed (${response.status}).`);
       const body: DashboardPayload = await response.json();
+      if (request.signal.aborted) return;
       if (!body.current || !body.history)
         throw new Error("The dashboard returned an invalid response.");
       setPayload((previous) => ({
@@ -39,8 +43,8 @@ export function useDashboard(period: "7d" | "30d") {
         // A null server history can explicitly revoke methodological comparability.
         // Ordinary upstream outages already retain the server's last good resource.
         history: body.history,
+        historyPeriod: period,
       }));
-      loadedPeriod.current = period;
     } catch (cause) {
       if (request.signal.aborted) return;
       setError(
@@ -54,5 +58,9 @@ export function useDashboard(period: "7d" | "30d") {
     void refresh();
     return () => controller.current?.abort();
   }, [refresh]);
-  return { payload, busy, error, refresh };
+  const visiblePayload =
+    payload && payload.historyPeriod !== period
+      ? { ...payload, history: emptyHistory }
+      : payload;
+  return { payload: visiblePayload, busy, error, refresh };
 }

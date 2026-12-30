@@ -4,7 +4,6 @@ import type { HistoryPoint } from "../lib/census.ts";
 import { clientColor } from "../lib/colors.ts";
 import {
   buildLinePaths,
-  historyCsv,
   HISTORY_PLOT,
   MAX_SERIES_POINTS,
 } from "../lib/history.ts";
@@ -21,6 +20,9 @@ import {
   resolvePinnedObservation,
   type HistoryZoom,
 } from "../lib/historyExploration.ts";
+import { historyCsvExport } from "../lib/csvExport.ts";
+import type { DashboardView } from "../lib/dashboardView.ts";
+import { CsvDownload, useCsvDownload } from "./CsvDownload.tsx";
 import "./HistoryChart.css";
 
 const shareFormat = new Intl.NumberFormat("en-US", {
@@ -58,10 +60,12 @@ const dashPatterns = ["", "7 3", "2 3", "9 3 2 3", "4 3"];
 
 export function HistoryChart({
   points,
+  period,
   focusedClient = "all",
   onFocusClient,
 }: {
   points: HistoryPoint[];
+  period: DashboardView["period"];
   focusedClient?: string;
   onFocusClient?: (client: string) => void;
 }) {
@@ -115,17 +119,23 @@ export function HistoryChart({
     const index = nearestObservationIndex(times, requested);
     if (index !== null) selectIndex(index);
   };
-  const downloadHistory = () => {
-    const blob = new Blob([historyCsv(fullPoints)], {
-      type: "text/csv;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "zcash-client-share-history.csv";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1_000);
-  };
+  const exportContext = useMemo(
+    () => ({ fullPoints, period }),
+    [fullPoints, period],
+  );
+  const historyExport = useCsvDownload(exportContext);
+  const downloadHistory = (
+    <CsvDownload
+      className="history-export"
+      label="full history"
+      manifest={historyExport.manifest}
+      onDownload={() =>
+        historyExport.download(historyCsvExport(fullPoints, period))
+      }
+    >
+      Download full history CSV
+    </CsvDownload>
+  );
   const comparable = history.points.filter(
     (point) => point.total > 0 && point.clients.length > 0,
   );
@@ -167,15 +177,7 @@ export function HistoryChart({
       <>
         {explorationControls}
         <div className="empty-state">No comparable history available.</div>
-        {fullPoints.length > 0 && (
-          <button
-            type="button"
-            className="history-export"
-            onClick={downloadHistory}
-          >
-            Download full history CSV
-          </button>
-        )}
+        {fullPoints.length > 0 && downloadHistory}
       </>
     );
   }
@@ -649,13 +651,7 @@ export function HistoryChart({
           requested time window are available as a CSV, including those outside
           this zoom.
         </p>
-        <button
-          type="button"
-          className="history-export"
-          onClick={downloadHistory}
-        >
-          Download full history CSV
-        </button>
+        {downloadHistory}
         <div className="table-wrap">
           <table>
             <caption>

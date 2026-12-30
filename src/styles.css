@@ -1436,3 +1436,28 @@ input:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+.csv-download {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.page-actions .csv-download > button {
+  width: 100%;
+}
+
+.csv-manifest {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.csv-manifest:not(:empty) {
+  margin-top: 4px;
+}
+
+.csv-manifest a {
+  display: inline-block;
+  padding: 5px 0;
+}

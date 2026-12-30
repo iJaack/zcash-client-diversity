@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowUpRight,
   Check,
@@ -10,7 +10,8 @@ import {
   X,
 } from "lucide-react";
 import { useDashboard } from "./lib/useDashboard.ts";
-import { csvForCensus } from "./lib/census.ts";
+import { currentCsvExport } from "./lib/csvExport.ts";
+import { CsvDownload, useCsvDownload } from "./components/CsvDownload.tsx";
 import { clientColor } from "./lib/colors.ts";
 import BlockTiming from "./components/BlockTiming.tsx";
 import { useBlockTiming } from "./lib/useBlockTiming.ts";
@@ -104,24 +105,11 @@ function App() {
   const stale = Boolean(
     currentError || censusFreshness?.delayed || censusFreshness?.clockSkew,
   );
-  const exportData = () => {
-    if (!census) return;
-    const blob = new Blob(
-      [
-        csvForCensus({
-          ...census,
-          ...visibleRows,
-        }),
-      ],
-      { type: "text/csv;charset=utf-8" },
-    );
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `zcash-client-diversity-${census.observedAt.replace(/[:.]/g, "-")}.csv`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+  const currentExportContext = useMemo(
+    () => ({ census, view, client: filter, sort, order }),
+    [census, view, filter, sort, order],
+  );
+  const currentExport = useCsvDownload(currentExportContext);
   return (
     <>
       <a href="#overview" className="skip-link">
@@ -154,14 +142,24 @@ function App() {
             </p>
           </div>
           <div className="page-actions">
-            <button
+            <CsvDownload
               className="button secondary"
-              onClick={exportData}
               disabled={!census}
+              label="current census"
+              manifest={currentExport.manifest}
+              onDownload={() => {
+                if (census)
+                  currentExport.download(
+                    currentCsvExport(
+                      { ...census, ...visibleRows },
+                      currentExportContext,
+                    ),
+                  );
+              }}
             >
               <Download size={15} />
               Export CSV
-            </button>
+            </CsvDownload>
             <button
               className="button secondary"
               onClick={() => void shareView()}
@@ -465,6 +463,7 @@ function App() {
             ) : (
               <HistoryChart
                 points={history}
+                period={period}
                 focusedClient={filter}
                 onFocusClient={toggleClientFocus}
               />
